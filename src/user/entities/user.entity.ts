@@ -1,5 +1,6 @@
 import { BaseEntity } from 'base.entity';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
+import { Order } from '../../order/entities/order.entity';
 
 @Entity('User')
 export class User extends BaseEntity {
@@ -13,12 +14,14 @@ export class User extends BaseEntity {
   phone: string;
   @Column({ nullable: true })
   address: string;
-  @Column({nullable:true})
+  @Column({ nullable: true })
   role: Role;
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders: Order[];
 }
 
 export enum Role {
-  TEACHER = 'teacher',
+
   ADMIN = 'admin',
-  STUDENT = 'student',
 }

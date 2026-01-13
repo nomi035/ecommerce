@@ -5,27 +5,26 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
-import { CoursesModule } from './courses/courses.module';
+import { ProductModule } from './product/product.module';
+import { OrderModule } from './order/order.module';
+import { FileUploadModule } from './file-upload/file-upload.module';
 
 @Module({
-  imports: [UserModule,
-    ConfigModule.forRoot(),
-     TypeOrmModule.forRoot({
-    type: 'postgres',
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    database: process.env.DB_NAME,
-    username: process.env.DB_USER ,
-    password: process.env.DB_PASSWORD,
-    autoLoadEntities: true,
-    synchronize: true,
-     ssl: {
-     rejectUnauthorized: false,
-     },
-  }),
-     AuthModule,
-     CoursesModule,],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      url: process.env.DB_URL,
+      autoLoadEntities: true,
+      synchronize: true,
+    }),
+    UserModule,
+    AuthModule,
+    ProductModule,
+    OrderModule,
+    FileUploadModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
