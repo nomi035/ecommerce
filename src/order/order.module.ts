@@ -7,11 +7,12 @@ import { OrderItem } from './entities/order-item.entity';
 import { ProductModule } from '../product/product.module';
 import { UserModule } from '../user/user.module';
 import { Product } from '../product/entities/product.entity';
+import { ProductVariation } from '../product/entities/product-variation.entity';
 import { User } from '../user/entities/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, OrderItem, Product, User]),
+    TypeOrmModule.forFeature([Order, OrderItem, Product, ProductVariation, User]),
     ProductModule,
     UserModule,
   ],

@@ -2,6 +2,7 @@ import { BaseEntity } from 'base.entity';
 import { Column, Entity, ManyToOne } from 'typeorm';
 import { Order } from './order.entity';
 import { Product } from '../../product/entities/product.entity';
+import { ProductVariation } from '../../product/entities/product-variation.entity';
 
 @Entity('OrderItem')
 export class OrderItem extends BaseEntity {
@@ -16,4 +17,7 @@ export class OrderItem extends BaseEntity {
 
     @ManyToOne(() => Product, { eager: true })
     product: Product;
+
+    @ManyToOne(() => ProductVariation, { eager: true, nullable: true })
+    variation: ProductVariation;
 }

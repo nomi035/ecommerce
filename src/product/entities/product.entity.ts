@@ -1,5 +1,6 @@
 import { BaseEntity } from 'base.entity';
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
+import { ProductVariation } from './product-variation.entity';
 
 @Entity('Product')
 export class Product extends BaseEntity {
@@ -17,4 +18,7 @@ export class Product extends BaseEntity {
 
     @Column({ nullable: true })
     imageUrl: string;
+
+    @OneToMany(() => ProductVariation, (variation) => variation.product, { cascade: true })
+    variations: ProductVariation[];
 }

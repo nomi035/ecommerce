@@ -1,4 +1,4 @@
-import { IsArray, IsInt, IsNotEmpty, ValidateNested } from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsOptional, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -7,6 +7,11 @@ export class OrderItemDto {
     @IsInt()
     @IsNotEmpty()
     productId: number;
+
+    @ApiProperty({ example: 1, description: 'The ID of the product variation (optional)', required: false })
+    @IsInt()
+    @IsOptional()
+    variationId?: number;
 
     @ApiProperty({ example: 2, description: 'The quantity of the product' })
     @IsInt()

@@ -6,6 +6,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Product } from '../product/entities/product.entity';
+import { ProductVariation } from '../product/entities/product-variation.entity';
 import { User } from '../user/entities/user.entity';
 
 @Injectable()
@@ -17,6 +18,8 @@ export class OrderService {
         private readonly orderItemRepository: Repository<OrderItem>,
         @InjectRepository(Product)
         private readonly productRepository: Repository<Product>,
+        @InjectRepository(ProductVariation)
+        private readonly variationRepository: Repository<ProductVariation>,
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
     ) { }
@@ -38,21 +41,47 @@ export class OrderService {
                 throw new NotFoundException(`Product with ID ${itemDto.productId} not found`);
             }
 
-            if (product.stock < itemDto.quantity) {
-                throw new BadRequestException(`Insufficient stock for product ${product.name}`);
+            let variation: ProductVariation | null = null;
+            let itemPrice = Number(product.price);
+            let stockToCheck = product.stock;
+
+            // Handle variation if provided
+            if (itemDto.variationId) {
+                variation = await this.variationRepository.findOne({
+                    where: { id: itemDto.variationId, product: { id: product.id } },
+                });
+                if (!variation) {
+                    throw new NotFoundException(`Variation with ID ${itemDto.variationId} not found for product ${product.name}`);
+                }
+                // Use variation stock and adjust price
+                stockToCheck = variation.stock;
+                if (variation.priceAdjustment) {
+                    itemPrice += Number(variation.priceAdjustment);
+                }
+            }
+
+            if (stockToCheck < itemDto.quantity) {
+                const itemName = variation ? `${product.name} (${variation.name}: ${variation.value})` : product.name;
+                throw new BadRequestException(`Insufficient stock for ${itemName}`);
             }
 
             const orderItem = new OrderItem();
             orderItem.product = product;
+            orderItem.variation = variation;
             orderItem.quantity = itemDto.quantity;
-            orderItem.price = product.price;
+            orderItem.price = itemPrice;
             order.items.push(orderItem);
 
-            totalAmount += Number(product.price) * itemDto.quantity;
+            totalAmount += itemPrice * itemDto.quantity;
 
             // Update stock
-            product.stock -= itemDto.quantity;
-            await this.productRepository.save(product);
+            if (variation) {
+                variation.stock -= itemDto.quantity;
+                await this.variationRepository.save(variation);
+            } else {
+                product.stock -= itemDto.quantity;
+                await this.productRepository.save(product);
+            }
         }
 
         order.totalAmount = totalAmount;
@@ -61,14 +90,14 @@ export class OrderService {
 
     async findAll(): Promise<Order[]> {
         return await this.orderRepository.find({
-            relations: ['items', 'items.product', 'user'],
+            relations: ['items', 'items.product', 'items.variation', 'user'],
         });
     }
 
     async findOne(id: number): Promise<Order> {
         const order = await this.orderRepository.findOne({
             where: { id },
-            relations: ['items', 'items.product', 'user'],
+            relations: ['items', 'items.product', 'items.variation', 'user'],
         });
         if (!order) {
             throw new NotFoundException(`Order with ID ${id} not found`);
