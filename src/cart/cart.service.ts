@@ -24,30 +24,47 @@ export class CartService {
         private readonly userRepository: Repository<User>,
     ) { }
 
-    async getOrCreateCart(userId: number): Promise<Cart> {
-        const user = await this.userRepository.findOne({ where: { id: userId } });
-        if (!user) {
-            throw new NotFoundException(`User with ID ${userId} not found`);
+    async getOrCreateCart(userId: string | number): Promise<Cart> {
+        let cart: Cart | null = null;
+        const isNumeric = !isNaN(Number(userId)) && typeof userId !== 'object';
+
+        if (isNumeric) {
+            const numericUserId = Number(userId);
+            const user = await this.userRepository.findOne({ where: { id: numericUserId } });
+            if (user) {
+                cart = await this.cartRepository.findOne({
+                    where: { user: { id: numericUserId } },
+                    relations: ['items', 'items.product', 'items.variation', 'user'],
+                });
+
+                if (!cart) {
+                    cart = this.cartRepository.create({ user, items: [] });
+                    cart = await this.cartRepository.save(cart);
+                }
+                return cart;
+            }
         }
 
-        let cart = await this.cartRepository.findOne({
-            where: { user: { id: userId } },
+        // If not a valid user ID or user not found, treat as guestId
+        const guestId = userId.toString();
+        cart = await this.cartRepository.findOne({
+            where: { guestId },
             relations: ['items', 'items.product', 'items.variation', 'user'],
         });
 
         if (!cart) {
-            cart = this.cartRepository.create({ user, items: [] });
+            cart = this.cartRepository.create({ guestId, items: [] });
             cart = await this.cartRepository.save(cart);
         }
 
         return cart;
     }
 
-    async getCart(userId: number): Promise<Cart> {
+    async getCart(userId: string | number): Promise<Cart> {
         return await this.getOrCreateCart(userId);
     }
 
-    async addToCart(userId: number, addToCartDto: AddToCartDto): Promise<Cart> {
+    async addToCart(userId: string | number, addToCartDto: AddToCartDto): Promise<Cart> {
         const cart = await this.getOrCreateCart(userId);
 
         const product = await this.productRepository.findOne({ where: { id: addToCartDto.productId } });
@@ -90,7 +107,7 @@ export class CartService {
         return await this.getOrCreateCart(userId);
     }
 
-    async updateCartItem(userId: number, cartItemId: number, updateDto: UpdateCartItemDto): Promise<Cart> {
+    async updateCartItem(userId: string | number, cartItemId: number, updateDto: UpdateCartItemDto): Promise<Cart> {
         const cart = await this.getOrCreateCart(userId);
 
         const cartItem = cart.items?.find((item) => item.id === cartItemId);
@@ -104,7 +121,7 @@ export class CartService {
         return await this.getOrCreateCart(userId);
     }
 
-    async removeFromCart(userId: number, cartItemId: number): Promise<Cart> {
+    async removeFromCart(userId: string | number, cartItemId: number): Promise<Cart> {
         const cart = await this.getOrCreateCart(userId);
 
         const cartItem = cart.items?.find((item) => item.id === cartItemId);
@@ -117,7 +134,7 @@ export class CartService {
         return await this.getOrCreateCart(userId);
     }
 
-    async clearCart(userId: number): Promise<void> {
+    async clearCart(userId: string | number): Promise<void> {
         const cart = await this.getOrCreateCart(userId);
 
         if (cart.items && cart.items.length > 0) {
@@ -125,7 +142,7 @@ export class CartService {
         }
     }
 
-    async getCartSummary(userId: number): Promise<{ cart: Cart; totalItems: number; totalPrice: number }> {
+    async getCartSummary(userId: string | number): Promise<{ cart: Cart; totalItems: number; totalPrice: number }> {
         const cart = await this.getOrCreateCart(userId);
 
         let totalItems = 0;
