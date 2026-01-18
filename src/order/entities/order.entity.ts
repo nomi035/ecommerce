@@ -1,7 +1,8 @@
-import { BaseEntity } from 'base.entity';
-import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
+import { BaseEntity } from '../../../base.entity';
+import { Column, Entity, ManyToOne, OneToMany, OneToOne } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { OrderItem } from './order-item.entity';
+import { ShippingAddress } from '../../shipping-address/entities/shipping-address.entity';
 
 export enum OrderStatus {
     PENDING = 'PENDING',
@@ -26,4 +27,7 @@ export class Order extends BaseEntity {
 
     @OneToMany(() => OrderItem, (orderItem) => orderItem.order, { cascade: true })
     items: OrderItem[];
+
+    @OneToOne(() => ShippingAddress, (shippingAddress) => shippingAddress.order, { cascade: true })
+    shippingAddress: ShippingAddress;
 }

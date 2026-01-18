@@ -1,4 +1,4 @@
-import { BaseEntity } from 'base.entity';
+import { BaseEntity } from '../../../base.entity';
 import { Column, Entity, ManyToOne } from 'typeorm';
 import { Order } from './order.entity';
 import { Product } from '../../product/entities/product.entity';

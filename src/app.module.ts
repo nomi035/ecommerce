@@ -9,6 +9,8 @@ import { ProductModule } from './product/product.module';
 import { OrderModule } from './order/order.module';
 import { FileUploadModule } from './file-upload/file-upload.module';
 import { CartModule } from './cart/cart.module';
+import { PaymentModule } from './payment/payment.module';
+import { ShippingAddressModule } from './shipping-address/shipping-address.module';
 
 @Module({
   imports: [
@@ -25,6 +27,8 @@ import { CartModule } from './cart/cart.module';
     OrderModule,
     FileUploadModule,
     CartModule,
+    PaymentModule,
+    ShippingAddressModule,
   ],
   controllers: [AppController],
   providers: [AppService],
